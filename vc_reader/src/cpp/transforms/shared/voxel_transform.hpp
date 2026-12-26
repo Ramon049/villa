@@ -72,7 +72,9 @@ template<class Transform> void apply_checked_channels(const Transform& t,Sample&
             }
         }
         if(wide) {
-            std::vector<double> promoted(values.begin(),values.end());
+            // Dependent on values: nvcc 13.5 otherwise looks channel_apply up before its overloads are declared.
+            using Wide=std::conditional_t<std::is_same_v<Value,float>,double,Value>;
+            std::vector<Wide> promoted(values.begin(),values.end());
             channel_apply(t,promoted,grid,channel);
             std::copy(promoted.begin(),promoted.end(),values.begin());
         } else channel_apply(t,values,grid,channel);
